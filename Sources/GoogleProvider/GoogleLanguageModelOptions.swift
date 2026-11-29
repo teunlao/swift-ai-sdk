@@ -29,6 +29,7 @@ public enum GoogleThinkingLevel: String, Sendable, Equatable {
     case low
     case medium
     case high
+    case xhigh
 }
 
 public enum GoogleSafetyCategory: String, Sendable, Equatable {
@@ -282,7 +283,7 @@ public let googleLanguageModelOptionsSchema = FlexibleSchema(
                     try rejectNull(
                         "thinkingLevel",
                         in: thinkingDict,
-                        issue: "thinkingConfig.thinkingLevel must be one of 'minimal', 'low', 'medium', 'high'"
+                        issue: "thinkingConfig.thinkingLevel must be one of 'minimal', 'low', 'medium', 'high', 'xhigh'"
                     )
 
                     var includeThoughts: Bool? = nil
@@ -317,7 +318,7 @@ public let googleLanguageModelOptionsSchema = FlexibleSchema(
                               let parsed = GoogleThinkingLevel(rawValue: levelRaw) else {
                             let error = SchemaValidationIssuesError(
                                 vendor: "google",
-                                issues: "thinkingConfig.thinkingLevel must be one of 'minimal', 'low', 'medium', 'high'"
+                                issues: "thinkingConfig.thinkingLevel must be one of 'minimal', 'low', 'medium', 'high', 'xhigh'"
                             )
                             return .failure(error: TypeValidationError.wrap(value: levelValue, cause: error))
                         }

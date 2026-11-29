@@ -59,7 +59,7 @@ let googleInteractionsOptionsSchema = FlexibleSchema(Schema<GoogleLanguageModelI
         func check(_ value: String?, _ allowed: [String], _ key: String) throws {
             if let value, !allowed.contains(value) { throw SchemaValidationIssuesError(vendor: "google", issues: "invalid \(key)") }
         }
-        try check(options.thinkingLevel, ["minimal", "low", "medium", "high"], "thinkingLevel")
+        try check(options.thinkingLevel, ["minimal", "low", "medium", "high", "xhigh"], "thinkingLevel")
         try check(options.thinkingSummaries, ["auto", "none"], "thinkingSummaries")
         try check(options.mediaResolution, ["low", "medium", "high", "ultra_high"], "mediaResolution")
         try check(options.serviceTier, ["flex", "standard", "priority"], "serviceTier")

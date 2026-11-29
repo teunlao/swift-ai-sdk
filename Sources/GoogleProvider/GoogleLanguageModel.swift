@@ -262,9 +262,12 @@ private func googleThinkingConfig(_ reasoning: LanguageModelV4ReasoningEffort, m
     let lower = modelId.lowercased()
     if googleModelCapabilities(modelId).usesGemini3Features && !lower.contains("gemini-3-pro-image") {
         let model = modelId.lowercased().components(separatedBy: "/").last ?? modelId.lowercased()
-        let minimum: String = model == "gemini-flash-latest" || googleModelMatches(model, "^gemini-[3-9](?:\\.\\d+)?-pro(?:$|-)") || googleModelMatches(model, "^gemini-(?:3\\.[7-9]|[4-9]\\.\\d+)-flash(?:$|-(?!lite(?:-|$)))") ? "low" : "minimal"
+        // Hydrogen and Neon add `xhigh` and have no `minimal` thinking level.
+        let supportsXhigh = googleModelMatches(modelId, "(^|[/.])gemini-4-(?:hydrogen|neon)(?:-|$)")
+        let minimum: String = supportsXhigh || model == "gemini-flash-latest" || googleModelMatches(model, "^gemini-[3-9](?:\\.\\d+)?-pro(?:$|-)") || googleModelMatches(model, "^gemini-(?:3\\.[7-9]|[4-9]\\.\\d+)-flash(?:$|-(?!lite(?:-|$)))") ? "low" : "minimal"
         if reasoning == .none { return .init(thinkingLevel: .init(rawValue: minimum)) }
-        let level = mapReasoningToProviderEffort(reasoning: reasoning, effortMap: [.minimal: minimum, .low: "low", .medium: "medium", .high: "high", .xhigh: "high", .max: "high"], warnings: &warnings)
+        let top = supportsXhigh ? "xhigh" : "high"
+        let level = mapReasoningToProviderEffort(reasoning: reasoning, effortMap: [.minimal: minimum, .low: "low", .medium: "medium", .high: "high", .xhigh: top, .max: top], warnings: &warnings)
         return level.flatMap { GoogleThinkingLevel(rawValue: $0) }.map { .init(thinkingLevel: $0) }
     }
     if reasoning == .none { return .init(thinkingBudget: 0) }

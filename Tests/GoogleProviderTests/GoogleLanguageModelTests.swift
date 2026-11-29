@@ -72,4 +72,34 @@ struct GoogleLanguageModelTests {
         #expect(object(declarations.last)["name"] == .string("json_1"))
         #expect(object(body["generationConfig"])["responseMimeType"] == nil)
     }
+
+    @Test("Gemini 4 Hydrogen and Neon send top-level reasoning as their own levels, up to xhigh", arguments: [GoogleModelId.gemini4Hydrogen, .gemini4Neon, "gemini-4-hydrogen-eap", "models/gemini-4-hydrogen-eap"])
+    func xhighThinkingModels(modelId: GoogleModelId) async throws {
+        for (reasoning, level) in [(LanguageModelV4ReasoningEffort.none, "low"), (.minimal, "low"), (.low, "low"), (.medium, "medium"), (.high, "high"), (.xhigh, "xhigh"), (.max, "xhigh")] {
+            let transport = GoogleTransport([.init(try googleFixture("text.json"))])
+            let result = try await transport.provider().chat(modelId: modelId).doGenerate(options: .init(prompt: googlePrompt, reasoning: reasoning))
+            let body = try googleBody(#require(await transport.captured().first))
+            #expect(object(object(body["generationConfig"])["thinkingConfig"])["thinkingLevel"] == .string(level), "\(reasoning)")
+            #expect(result.warnings.isEmpty == [.none, .low, .medium, .high, .xhigh].contains(reasoning), "\(reasoning)")
+        }
+    }
+
+    @Test("other Gemini 4 models cap top-level reasoning at high", arguments: [GoogleModelId.gemini4Carbon, "gemini-4-hydrogenous"])
+    func highThinkingCap(modelId: GoogleModelId) async throws {
+        let transport = GoogleTransport([.init(try googleFixture("text.json"))])
+        let result = try await transport.provider().chat(modelId: modelId).doGenerate(options: .init(prompt: googlePrompt, reasoning: .xhigh))
+        let body = try googleBody(#require(await transport.captured().first))
+        #expect(object(object(body["generationConfig"])["thinkingConfig"])["thinkingLevel"] == .string("high"))
+        #expect(!result.warnings.isEmpty)
+    }
+
+    @Test("an xhigh thinkingLevel in provider options reaches the request")
+    func xhighProviderOption() async throws {
+        let transport = GoogleTransport([.init(try googleFixture("text.json"))])
+        _ = try await transport.provider().chat(modelId: "gemini-4-neon").doGenerate(options: .init(prompt: googlePrompt, providerOptions: ["google": ["thinkingConfig": .object(["thinkingLevel": .string("xhigh"), "includeThoughts": .bool(true)])]]))
+        let body = try googleBody(#require(await transport.captured().first))
+        let thinking = object(object(body["generationConfig"])["thinkingConfig"])
+        #expect(thinking["thinkingLevel"] == .string("xhigh"))
+        #expect(thinking["includeThoughts"] == .bool(true))
+    }
 }
