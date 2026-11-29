@@ -73,7 +73,7 @@ struct GoogleLanguageModelTests {
         #expect(object(body["generationConfig"])["responseMimeType"] == nil)
     }
 
-    @Test("Gemini 4 Hydrogen and Neon send top-level reasoning as their own levels, up to xhigh", arguments: [GoogleModelId.gemini4Hydrogen, .gemini4Neon])
+    @Test("Gemini 4 Hydrogen and Neon send top-level reasoning as their own levels, up to xhigh", arguments: [GoogleModelId.gemini4Hydrogen, .gemini4Neon, "gemini-4-hydrogen-eap", "models/gemini-4-hydrogen-eap"])
     func xhighThinkingModels(modelId: GoogleModelId) async throws {
         for (reasoning, level) in [(LanguageModelV4ReasoningEffort.none, "low"), (.minimal, "low"), (.low, "low"), (.medium, "medium"), (.high, "high"), (.xhigh, "xhigh"), (.max, "xhigh")] {
             let transport = GoogleTransport([.init(try googleFixture("text.json"))])
@@ -84,10 +84,10 @@ struct GoogleLanguageModelTests {
         }
     }
 
-    @Test("other Gemini 4 models cap top-level reasoning at high")
-    func highThinkingCap() async throws {
+    @Test("other Gemini 4 models cap top-level reasoning at high", arguments: [GoogleModelId.gemini4Carbon, "gemini-4-hydrogenous"])
+    func highThinkingCap(modelId: GoogleModelId) async throws {
         let transport = GoogleTransport([.init(try googleFixture("text.json"))])
-        let result = try await transport.provider().chat(modelId: "gemini-4-carbon").doGenerate(options: .init(prompt: googlePrompt, reasoning: .xhigh))
+        let result = try await transport.provider().chat(modelId: modelId).doGenerate(options: .init(prompt: googlePrompt, reasoning: .xhigh))
         let body = try googleBody(#require(await transport.captured().first))
         #expect(object(object(body["generationConfig"])["thinkingConfig"])["thinkingLevel"] == .string("high"))
         #expect(!result.warnings.isEmpty)
