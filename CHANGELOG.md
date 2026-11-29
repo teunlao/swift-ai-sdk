@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- Google: accept the `xhigh` thinking level in `thinkingConfig.thinkingLevel` and in Interactions' `thinkingLevel`. For Gemini 4 Hydrogen and Neon, top-level `xhigh` and `max` reasoning map to `xhigh`, and `none` and `minimal` map to `low`, since those models have no `minimal` level; other Gemini models stay capped at `high`. Add the `gemini-4-carbon`, `gemini-4-hydrogen`, and `gemini-4-neon` model IDs to Google, Google Vertex, and Gateway. Ports upstream `4e43721f7` and `875de7bb2`.
 - Anthropic: add Claude Fable 5.2 (`claude-fable-5-2`) to the known model IDs. It shares Claude Fable 5.1's capabilities, so a forced `tool_choice` (`required` or a named tool) is sent as `auto` with a warning instead of failing with a 400. Add the Bedrock `anthropic.`, `us.anthropic.`, and `global.anthropic.` `claude-fable-5-2` model IDs.
 
 ## [0.20.0] - 2026-10-17

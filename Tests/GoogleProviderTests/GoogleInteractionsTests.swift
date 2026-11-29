@@ -66,4 +66,13 @@ struct GoogleInteractionsTests {
         #expect((try googleBody(requests[0]))["stream"] == nil)
         #expect(requests.last?.url?.query?.contains("last_event_id=event-3") == true)
     }
+
+    @Test("interactions accept an xhigh thinkingLevel")
+    func xhighThinkingLevel() async throws {
+        let transport = GoogleTransport([.init(try googleFixture("interaction.json"))])
+        let model = await transport.provider().interactions(modelId: "gemini-4-hydrogen")
+        _ = try await model.doGenerate(options: .init(prompt: googlePrompt, providerOptions: ["google": ["thinkingLevel": .string("xhigh")]]))
+        let body = try googleBody(#require(await transport.captured().first))
+        #expect(object(body["generation_config"])["thinking_level"] == .string("xhigh"))
+    }
 }
